@@ -11,7 +11,8 @@
 {{ $hasContent := gt (add (len (where .Site.RegularPages "Type" "posts")) (len (where .Site.RegularPages "Type" "tools"))) 0 }}
 {{ if $hasContent }}
 {{ if .IsHome }}
-  {{ $pageTitle = "AI 실험 기록 — 직접 돌려 보고 측정합니다" }}
+  {{/* 2026-12-14 도구 사이트로 전환 */}}
+  {{ $pageTitle = "무료 바코드·QR·라벨 인쇄와 복지·세금 계산기" }}
 {{ else if eq .Kind "term" }}
   {{ if eq .Data.Plural "categories" }}
     {{ $pageTitle = printf "%s 기록 %d편 — 실험 과정과 측정값" .Title (len .Pages) }}
@@ -27,9 +28,9 @@
 {{ else if eq .Kind "section" }}
   {{ if eq .Section "tools" }}
     {{/* 계산기가 전부 비공개인 동안 "계산기 0종"이 되므로 페이지가 있을 때만 생성한다 */}}
-    {{ if .Pages }}{{ $pageTitle = printf "도구 %d종 — 계산기와 바코드·QR 생성기" (len .Pages) }}{{ end }}
+    {{ if .Pages }}{{ $pageTitle = printf "무료 도구 %d종 — 바코드·QR·라벨 인쇄, 복지·세금 계산기" (len .Pages) }}{{ end }}
   {{ else }}
-    {{ $pageTitle = printf "실험 기록 %d편 — 무엇을 돌렸고 어떤 숫자가 나왔나" (len .Pages) }}
+    {{ $pageTitle = printf "운영 기록 %d편 — AI로 사이트를 운영하며 측정한 것" (len .Pages) }}
   {{ end }}
 {{ end }}
 {{ else if .IsHome }}

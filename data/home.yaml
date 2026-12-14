@@ -1,12 +1,13 @@
 # 홈 화면 구성 — layouts/index.html이 읽는다
 #
-# 글 목록을 날짜순으로 쏟아내는 대신, 이 사이트가 실제로 잘하는 것(계산기와 제도 비교)을
-# 먼저 보여주기 위해 둔 파일이다. 편집 순서가 중요한 묶음은 여기에 명시한다
-# (날짜순으로 두면 기초연금이 기초생활 뒤로 밀려 자녀 독자의 동선과 어긋난다).
+# 2026-12-14 도구 사이트로 전환. 첫 화면은 도구 묶음(tool_groups) → 만든 것(games) →
+# 운영 기록 순서다. 도구 목록 페이지(layouts/tools/list.html)도 같은 묶음을 쓴다.
+# clusters 는 복지 블로그 시절 주제 묶음이다. 글이 비공개라 지금은 홈에 아무것도 나오지 않고,
+# 글을 다시 공개하면 맨 아래에 저절로 다시 나온다.
 
 hero:
-  title: "직접 돌려 보고, 측정한 것만 적습니다"
-  lead: "AI로 무언가를 만들어 실제로 돌려 보고, 결과를 숫자로 남기는 기록입니다. 잘 된 것보다 안 된 것이 더 쓸모 있으므로, 실패 원인과 제가 틀렸던 가정까지 함께 적습니다."
+  title: "설치·가입 없이 바로 쓰는 무료 도구"
+  lead: "바코드·QR 코드를 만들고 A4 라벨지에 한 번에 인쇄합니다. 복지·세금 계산기는 결과만이 아니라 계산 과정을 펼쳐 보여줍니다. 입력한 내용은 이 브라우저 안에서만 처리되고 서버로 보내지 않습니다."
 
 # 직접 만든 웹게임. layouts/index.html 이 읽는다.
 # static/ 아래의 정적 파일이라 Hugo 페이지가 아니다. 그래서 여기 적지 않으면
@@ -16,26 +17,38 @@ games:
     title: "상황대처능력 평가 — 우주인 선발 1화"
     hook: "지원자 36,204명 중 최종 후보 10명. 30분 안에 시험실을 나가십시오."
 
-# 첫 화면 계산기 카드. 순서는 이 배열대로.
-tools:
-  - page: "tools/basic-pension-calculator.md"
-    question: "부모님이 기초연금 얼마 받나?"
-  - page: "tools/income-recognition-calculator.md"
-    question: "기초생활보장 네 급여 중 어디까지 되나?"
-  - page: "tools/long-term-care-calculator.md"
-    question: "요양원 보내면 한 달에 얼마 드나?"
-  - page: "tools/loan-limit-calculator.md"
-    question: "내 소득으로 얼마까지 빌릴 수 있나?"
-  - page: "tools/dividend-tax-calculator.md"
-    question: "배당, 종합과세와 분리과세 중 뭐가 유리한가?"
-  - page: "tools/unemployment-benefit-calculator.md"
-    question: "실업급여, 얼마를 몇 달이나 받나?"
-  - page: "tools/acquisition-tax-calculator.md"
-    question: "생애최초 취득세 감면, 실제로 얼마나 깎이나?"
-  - page: "tools/retirement-tax-calculator.md"
-    question: "퇴직금에서 세금 떼면 얼마가 남나?"
-  - page: "tools/youth-savings-calculator.md"
-    question: "청년미래적금, 3년 뒤에 얼마가 되나?"
+# 첫 화면 도구 묶음. 묶음 순서와 묶음 안 순서는 이 배열대로.
+# 2026-12-14 도구 사이트로 전환하면서 tools 한 목록을 묶음(tool_groups)으로 바꿨다.
+# 바코드·라벨이 사이트의 중심이라 맨 앞에 둔다.
+tool_groups:
+  - title: "바코드·라벨"
+    intro: "매장 가격표, 재고·자산 라벨, QR 안내 스티커를 브라우저에서 바로 만듭니다."
+    items:
+      - page: "tools/barcode-label-sheet.md"
+        question: "라벨지에 바코드 수십 장을 한 번에 찍으려면?"
+      - page: "tools/barcode-qr-generator.md"
+        question: "바코드·QR 한 장을 이미지로 받으려면?"
+  - title: "복지·세금 계산기"
+    intro: "공식 모의계산이 보여주지 않는 계산 과정을 단계별로 펼칩니다."
+    items:
+      - page: "tools/basic-pension-calculator.md"
+        question: "부모님이 기초연금 얼마 받나?"
+      - page: "tools/income-recognition-calculator.md"
+        question: "기초생활보장 네 급여 중 어디까지 되나?"
+      - page: "tools/long-term-care-calculator.md"
+        question: "요양원 보내면 한 달에 얼마 드나?"
+      - page: "tools/loan-limit-calculator.md"
+        question: "내 소득으로 얼마까지 빌릴 수 있나?"
+      - page: "tools/dividend-tax-calculator.md"
+        question: "배당, 종합과세와 분리과세 중 뭐가 유리한가?"
+      - page: "tools/unemployment-benefit-calculator.md"
+        question: "실업급여, 얼마를 몇 달이나 받나?"
+      - page: "tools/acquisition-tax-calculator.md"
+        question: "생애최초 취득세 감면, 실제로 얼마나 깎이나?"
+      - page: "tools/retirement-tax-calculator.md"
+        question: "퇴직금에서 세금 떼면 얼마가 남나?"
+      - page: "tools/youth-savings-calculator.md"
+        question: "청년미래적금, 3년 뒤에 얼마가 되나?"
 
 # 주제 묶음. 태그로 자동 수집하지 않고 읽는 순서를 지정한다.
 clusters:

@@ -3,18 +3,27 @@
   <h1>{{ .Title }}</h1>
   {{ with .Content }}<div class="list-intro">{{ . }}</div>{{ end }}
 </div>
+{{/* 2026-12-14 — 홈과 같은 묶음(data/home.yaml 의 tool_groups)으로 보여준다.
+     묶음에 없는 도구는 맨 아래 "그 밖의 도구"로 빠지므로 새 도구를 넣고 묶음에
+     적는 것을 잊어도 목록에서 사라지지 않는다. */}}
+{{ $all := .Pages }}
+{{ $listed := slice }}
+{{ range site.Data.home.tool_groups }}
+{{ $found := slice }}
+{{ range .items }}{{ with site.GetPage .page }}{{ if in $all . }}{{ $found = $found | append . }}{{ end }}{{ end }}{{ end }}
+{{ if $found }}
+<h2 class="tool-group-title">{{ .title }}</h2>
 <ul class="tool-list">
-  {{ range .Pages }}
-  <li class="tool-card">
-    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-    {{ with .Params.key_points }}
-    <ul class="tool-card-points">
-      {{ range first 3 . }}<li>{{ . }}</li>{{ end }}
-    </ul>
-    {{ end }}
-    {{/* 생성기는 기준값이 없으므로 "기준 확인"이 아니라 마지막 수정일만 적는다 */}}
-    <span class="tool-card-meta">{{ .Lastmod.Format "2006-01-02" }} {{ if .Params.generator }}업데이트{{ else }}기준 확인{{ end }}</span>
-  </li>
-  {{ end }}
+  {{ range $found }}{{ $listed = $listed | append .RelPermalink }}{{ partial "tool-card.html" . }}{{ end }}
 </ul>
+{{ end }}
+{{ end }}
+{{ $rest := slice }}
+{{ range $all }}{{ if not (in $listed .RelPermalink) }}{{ $rest = $rest | append . }}{{ end }}{{ end }}
+{{ with $rest }}
+{{ if $listed }}<h2 class="tool-group-title">그 밖의 도구</h2>{{ end }}
+<ul class="tool-list">
+  {{ range . }}{{ partial "tool-card.html" . }}{{ end }}
+</ul>
+{{ end }}
 {{ end }}

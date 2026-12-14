@@ -1127,3 +1127,59 @@ h1, h2, h3 {
   .gen-chip b { font-size: .82rem; }
   .gen-chip small { font-size: .68rem; }
 }
+
+/* ── 바코드 라벨 A4 일괄 인쇄 (layouts/partials/calc/label.html) ───────────
+   칸 위치는 JS 가 mm 로 잡는다. 화면에서는 페이지를 축소해서 보여주고,
+   인쇄할 때는 #ls-print-area 를 body 바로 아래로 옮겨 그것만 남긴다. */
+.ls-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.ls-grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.ls-checks { display: flex; flex-direction: column; gap: .4rem; justify-content: center; }
+.ls-meta { margin: 0 0 .5rem; font-size: .9rem; color: var(--fg-soft); }
+.ls-form .calc-note ul { margin: 0; padding-left: 1.1rem; }
+.ls-form .calc-note li { margin: .15rem 0; }
+.ls-preview {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  max-height: 34rem; overflow: auto; padding: .8rem .4rem;
+  border: 1px solid var(--border); border-radius: 8px; background: #e9e9e9;
+}
+.ls-page-holder { position: relative; overflow: hidden; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); flex: 0 0 auto; }
+.ls-page-holder .ls-page { transform-origin: 0 0; }
+.ls-page-cap { margin: 0 0 .6rem; font-size: .78rem; color: #555; }
+.ls-page {
+  position: relative; width: 210mm; height: 297mm; background: #fff; color: #000;
+  overflow: hidden; box-sizing: border-box;
+}
+.ls-label {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column;
+  align-items: stretch; overflow: hidden; line-height: 1.2; font-family: inherit; color: #000;
+}
+.ls-label-qr { flex-direction: row; align-items: center; gap: 1.5mm; }
+.ls-code { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.ls-code svg { display: block; width: 100%; height: 100%; }
+.ls-label-qr .ls-code { flex: 0 0 auto; height: 100%; aspect-ratio: 1 / 1; max-width: 55%; }
+.ls-label-qr:not(:has(.ls-text)) .ls-code { max-width: 100%; flex: 1 1 auto; }
+.ls-text { flex: 0 0 auto; min-width: 0; text-align: center; }
+.ls-label-qr .ls-text { flex: 1 1 auto; text-align: left; }
+.ls-text p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ls-label-qr .ls-text p { white-space: normal; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ls-l1 { font-weight: 600; }
+.ls-l2 { font-size: .9em; }
+.ls-outline { outline: .2mm dashed #888; outline-offset: -.1mm; }
+.ls-print-area { display: none; }
+
+@media (max-width: 520px) {
+  .ls-grid2 { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body.ls-printing > *:not(#ls-print-area) { display: none !important; }
+  body.ls-printing { margin: 0; background: #fff; }
+  body.ls-printing #ls-print-area { display: block; }
+  body.ls-printing .ls-page { break-after: page; page-break-after: always; }
+  body.ls-printing .ls-page:last-child { break-after: auto; page-break-after: auto; }
+  body.ls-printing .ls-label, body.ls-printing .ls-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* 2026-12-14 도구 목록 묶음 제목 (layouts/tools/list.html) */
+.tool-group-title { margin: 2rem 0 0; font-size: 1.05rem; color: var(--fg-soft); }
+.tool-group-title + .tool-list { margin-top: .75rem; }

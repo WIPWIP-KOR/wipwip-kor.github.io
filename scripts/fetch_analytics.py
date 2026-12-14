@@ -6,7 +6,10 @@
     GSC_SA_KEY='<서비스 계정 JSON>' python3 scripts/fetch_analytics.py <출력 폴더>
 
 환경 변수
-  GSC_SA_KEY        서비스 계정 키 JSON 전체 (GitHub Secret). 없으면 아무것도 하지 않는다
+  GSC_SA_KEY        서비스 계정 키 JSON 전체 (GitHub Secret)
+  GSC_OAUTH_CLIENT_ID / GSC_OAUTH_CLIENT_SECRET / GSC_OAUTH_REFRESH_TOKEN
+                    서비스 계정 대신 운영자 본인 계정으로 읽을 때 (GitHub Secret 세 개).
+                    둘 다 있으면 서비스 계정을 쓴다. 둘 다 없으면 아무것도 하지 않는다
   GSC_SITE_URL      서치콘솔 속성. 비우면 서비스 계정이 볼 수 있는 속성 중
                     wipwip-kor.github.io 를 찾아 쓴다
   GA4_PROPERTY_ID   GA4 속성 ID(숫자). 비우면 서비스 계정이 볼 수 있는 속성이
@@ -31,6 +34,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 SITE_HINT = "wipwip-kor.github.io"
+MEASUREMENT_ID = "G-RW5RD2TG34"  # hugo.toml 의 GA4 측정 ID
 SCOPES = [
     "https://www.googleapis.com/auth/webmasters.readonly",
     "https://www.googleapis.com/auth/analytics.readonly",
@@ -49,12 +53,29 @@ class ApiError(Exception):
 
 
 def make_session(key_json):
+    """서비스 계정 키로 인증."""
     from google.oauth2 import service_account
     from google.auth.transport.requests import AuthorizedSession
 
     info = json.loads(key_json)
     creds = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
     return AuthorizedSession(creds), info.get("client_email", "")
+
+
+def make_oauth_session(client_id, client_secret, refresh_token):
+    """운영자 본인 구글 계정의 리프레시 토큰으로 인증 (서비스 계정을 쓸 수 없을 때의 대안).
+
+    토큰은 읽기 전용 범위(SCOPES)로 발급받는다. OAuth 동의 화면이 '테스트' 상태면
+    토큰이 7일 뒤 만료되므로 '프로덕션'으로 게시해 둬야 한다.
+    """
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import AuthorizedSession, Request
+
+    creds = Credentials(token=None, refresh_token=refresh_token, client_id=client_id,
+                        client_secret=client_secret, token_uri="https://oauth2.googleapis.com/token",
+                        scopes=SCOPES)
+    creds.refresh(Request())
+    return AuthorizedSession(creds), "oauth-refresh-token"
 
 
 def call(session, method, url, body=None):
@@ -151,7 +172,17 @@ def resolve_ga4_property(session, wanted):
     if len(props) == 1:
         return props[0][0].replace("properties/", "")
     if not props:
-        raise ApiError("서비스 계정이 볼 수 있는 GA4 속성이 없다. GA4 관리 → 속성 액세스 관리에 서비스 계정 이메일을 추가했는지 확인")
+        raise ApiError("이 계정이 볼 수 있는 GA4 속성이 없다. 서비스 계정이면 GA4 관리 → 속성 액세스 관리에 그 이메일을 추가했는지 확인")
+    # 여러 개면 웹 스트림 주소나 측정 ID로 이 사이트의 속성을 찾는다
+    for prop, _ in props:
+        try:
+            streams = call(session, "GET", f"{GA_ADMIN}/{prop}/dataStreams?pageSize=50").get("dataStreams", [])
+        except ApiError:
+            continue
+        for st in streams:
+            web = st.get("webStreamData", {})
+            if SITE_HINT in web.get("defaultUri", "") or web.get("measurementId") == MEASUREMENT_ID:
+                return prop.replace("properties/", "")
     names = ", ".join(f"{n}({p})" for p, n in props)
     raise ApiError(f"GA4 속성이 여러 개라 고를 수 없다: {names}. 저장소 변수 GA4_PROPERTY_ID 에 숫자 ID를 넣어 줘")
 
@@ -262,18 +293,28 @@ def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     key = os.environ.get("GSC_SA_KEY", "").strip()
-    if not key:
-        print("GSC_SA_KEY 가 없어 건너뛴다")
+    oauth = [os.environ.get(n, "").strip() for n in
+             ("GSC_OAUTH_CLIENT_ID", "GSC_OAUTH_CLIENT_SECRET", "GSC_OAUTH_REFRESH_TOKEN")]
+    if not key and not all(oauth):
+        print("GSC_SA_KEY 도, GSC_OAUTH_* 세 값도 없어 건너뛴다")
         return 0
     backfill = int(os.environ.get("BACKFILL_DAYS") or 90)
     today = dt.date.today()
     status = {"ran_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
               "gsc": {"ok": False}, "ga4": {"ok": False}}
     try:
-        session, email = make_session(key)
-        status["service_account"] = email
+        if key:
+            session, email = make_session(key)
+            status["auth"] = "service_account"
+            status["service_account"] = email
+        else:
+            session, _ = make_oauth_session(*oauth)
+            status["auth"] = "oauth"
     except Exception as e:  # 키 내용은 절대 싣지 않는다
         status["error"] = f"키를 읽지 못했다: {type(e).__name__}"
+        if type(e).__name__ == "RefreshError":
+            # 구글 토큰 서버의 오류 문구(예: invalid_grant 만료)만 싣는다. 토큰 값은 들어 있지 않다
+            status["error"] = f"리프레시 토큰으로 인증 실패: {str(e)[:200]}"
         (out / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
         print(status["error"])
         return 1

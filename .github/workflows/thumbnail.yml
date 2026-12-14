@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - main
+      - analytics-data   # 방문 데이터 전용 브랜치 (analytics.yml)
     paths:
       - "content/posts/**.md"
   workflow_dispatch: {}

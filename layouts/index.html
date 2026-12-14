@@ -3,7 +3,7 @@
 {{ $posts := where .Site.RegularPages "Type" "posts" }}
 {{ $tools := where .Site.RegularPages "Type" "tools" }}
 
-{{/* 2026-11-06 — 이 사이트는 "AI로 만든 것을 돌려 보고 측정한 기록"으로 쓴다.
+{{/* 2026-12-14 — 무료 도구 사이트 (그 전 11-06~12-13 은 "AI 실험 기록" 사이트).
      아래 섹션은 전부 "그 안에 실제로 보여줄 것이 있을 때만" 렌더한다.
      복지 블로그였을 때 data/home.yaml의 항목을 site.GetPage가 못 찾으면
      h2만 남고 목록이 비는 사고가 났다. 게이트를 섹션마다 따로 둔 이유다. */}}
@@ -20,22 +20,38 @@
   <p>{{ $h.hero.lead }}</p>
 </section>
 
-{{/* 기록이 중심이므로 글을 첫 화면에 둔다. 복지 블로그에서는 계산기가 먼저였다. */}}
-{{ with $posts }}
+{{/* 2026-12-14 — 도구 사이트로 전환. 도구 묶음을 첫 화면에 두고, 기록과 게임은 그 뒤로.
+     묶음은 data/home.yaml 의 tool_groups. 묶음 안에서 실제로 찾아지는 도구가 있을 때만 낸다
+     (복지 블로그 시절 site.GetPage 가 못 찾으면 h2만 남는 사고가 났다). */}}
+{{ range $h.tool_groups }}
+{{ $found := slice }}
+{{ range .items }}{{ with site.GetPage .page }}{{ $found = $found | append . }}{{ end }}{{ end }}
+{{ if $found }}
 <section class="home-section">
   <div class="home-section-head">
-    <h2>기록</h2>
-    {{ if gt (len .) 6 }}<a class="home-more" href="{{ "/posts/" | relURL }}">{{ len . }}편 전체 보기</a>{{ end }}
+    <h2>{{ .title }}</h2>
+    <a class="home-more" href="{{ "/tools/" | relURL }}">도구 전체</a>
   </div>
-  <ul class="home-links">
-    {{ range first 6 (sort . "Date" "desc") }}
-    <li>
-      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-      <span class="home-hook">{{ .Date.Format "2006-01-02" }}{{ with .Params.categories }} · {{ delimit . ", " }}{{ end }}</span>
+  {{ with .intro }}<p class="home-cluster-intro">{{ . }}</p>{{ end }}
+  <ul class="tool-list">
+    {{ range .items }}
+    {{ $question := .question }}
+    {{ with site.GetPage .page }}
+    <li class="tool-card">
+      {{ with $question }}<p class="tool-card-question">{{ . }}</p>{{ end }}
+      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+      {{ with .Params.key_points }}
+      <ul class="tool-card-points">
+        {{ range first 2 . }}<li>{{ . }}</li>{{ end }}
+      </ul>
+      {{ end }}
+      <span class="tool-card-meta">{{ .Lastmod.Format "2006-01-02" }} {{ if .Params.generator }}업데이트{{ else }}기준 확인{{ end }}</span>
     </li>
+    {{ end }}
     {{ end }}
   </ul>
 </section>
+{{ end }}
 {{ end }}
 
 {{/* 직접 만든 게임. data/home.yaml 의 games 가 있을 때만. */}}
@@ -55,28 +71,19 @@
 </section>
 {{ end }}
 
-{{/* 계산기 — 발행된 것이 있을 때만. 9개 전부 비공개인 동안은 나오지 않는다. */}}
-{{ if and $tools $h.tools }}
+{{/* 운영 기록 — AI로 사이트를 운영하며 측정한 것 */}}
+{{ with $posts }}
 <section class="home-section">
   <div class="home-section-head">
-    <h2>계산기</h2>
-    <a class="home-more" href="{{ "/tools/" | relURL }}">전체 보기</a>
+    <h2>운영 기록</h2>
+    {{ if gt (len .) 6 }}<a class="home-more" href="{{ "/posts/" | relURL }}">{{ len . }}편 전체 보기</a>{{ end }}
   </div>
-  <ul class="tool-list">
-    {{ range $h.tools }}
-    {{ $question := .question }}
-    {{ with site.GetPage .page }}
-    <li class="tool-card">
-      {{ with $question }}<p class="tool-card-question">{{ . }}</p>{{ end }}
-      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-      {{ with .Params.key_points }}
-      <ul class="tool-card-points">
-        {{ range first 2 . }}<li>{{ . }}</li>{{ end }}
-      </ul>
-      {{ end }}
-      <span class="tool-card-meta">{{ .Lastmod.Format "2006-01-02" }} 기준 확인</span>
+  <ul class="home-links">
+    {{ range first 6 (sort . "Date" "desc") }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      <span class="home-hook">{{ .Date.Format "2006-01-02" }}</span>
     </li>
-    {{ end }}
     {{ end }}
   </ul>
 </section>
@@ -105,17 +112,7 @@
 {{ end }}
 {{ end }}
 
-{{/* 카테고리 — 보조 동선 */}}
-{{ with .Site.Taxonomies.categories }}
-<section class="home-section">
-  <h2>카테고리</h2>
-  <div class="home-topics">
-    {{ range $name, $items := . }}
-    <a href="{{ (urlize (printf "/categories/%s/" $name)) | relURL }}">{{ $name }} <span class="home-topic-count">{{ len $items }}</span></a>
-    {{ end }}
-  </div>
-</section>
-{{ end }}
+{{/* 카테고리 묶음은 2026-12-14 뺐다. 공개 글의 분류가 하나뿐이라 동선 구실을 못 한다. */}}
 
 {{ end }}
 {{ end }}

@@ -1,0 +1,107 @@
+<section class="calc gen" aria-labelledby="ls-title">
+  <h2 id="ls-title" class="calc-title">바코드 라벨 한 번에 인쇄하기</h2>
+  <p class="calc-intro">
+    코드를 한 줄에 하나씩 넣고 라벨지 규격을 고르면, A4 라벨지 칸에 맞춘 인쇄 화면이 바로 아래에 그려집니다.
+    입력한 내용은 이 브라우저 안에서만 처리되며 어디에도 전송되거나 저장되지 않습니다.
+  </p>
+
+  {{/* id="calc-form" 은 analytics.js 가 초기화(reset) 이벤트를 듣는 이름이다.
+       생성기라서 제출 버튼이 없고, 입력하는 대로 다시 그린다.
+       순서: 형식 버튼 → 코드 목록 → 라벨지·시작 칸 → 미리보기 → 인쇄 버튼 → 접힌 세부 설정. */}}
+  <form id="calc-form" class="calc-form gen-form ls-form" novalidate>
+    <div class="gen-chips" role="radiogroup" aria-label="코드 형식">
+      <label class="gen-chip"><input type="radio" name="type" value="CODE128" checked><span><b>Code 128</b><small>영문·숫자</small></span></label>
+      <label class="gen-chip"><input type="radio" name="type" value="EAN13"><span><b>EAN-13</b><small>상품 13자리</small></span></label>
+      <label class="gen-chip"><input type="radio" name="type" value="EAN8"><span><b>EAN-8</b><small>상품 8자리</small></span></label>
+      <label class="gen-chip"><input type="radio" name="type" value="UPC"><span><b>UPC-A</b><small>북미 상품</small></span></label>
+      <label class="gen-chip"><input type="radio" name="type" value="CODE39"><span><b>Code 39</b><small>대문자·숫자</small></span></label>
+      <label class="gen-chip"><input type="radio" name="type" value="qr"><span><b>QR 코드</b><small>한글·URL</small></span></label>
+    </div>
+
+    <div class="calc-row">
+      <label for="ls-text">코드 목록 <span class="calc-dim">한 줄에 하나</span></label>
+      <div class="calc-input">
+        <textarea id="ls-text" name="text" rows="6" spellcheck="false" autocomplete="off">A-0001,볼펜 검정,1,500원
+A-0002,볼펜 파랑,1,500원
+A-0003,수첩 A5,3,000원</textarea>
+      </div>
+      <p class="calc-hint">
+        <b>코드, 첫째 줄 글자, 둘째 줄 글자</b> 순서로 쉼표나 탭으로 나눕니다. 글자는 빼도 됩니다.
+        엑셀에서 코드·상품명·가격 세 열을 복사해 그대로 붙여넣어도 됩니다.
+        쉼표로 나눌 때는 셋째 칸부터 한 줄로 합치므로 <code>1,500원</code>처럼 써도 됩니다.
+      </p>
+    </div>
+
+    <div class="ls-grid2">
+      <div class="calc-row">
+        <label for="ls-sheet">라벨지 규격</label>
+        <div class="calc-input">
+          <select id="ls-sheet" name="sheet">
+            <option value="a4-21" selected>A4 21칸 (3×7, 63.5×38.1mm)</option>
+            <option value="a4-24">A4 24칸 (3×8, 64×34mm)</option>
+            <option value="a4-65">A4 65칸 (5×13, 38.1×21.2mm)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label for="ls-copies">코드마다 몇 장</label>
+        <div class="calc-input">
+          <input type="number" id="ls-copies" name="copies" min="1" max="500" step="1" value="1" inputmode="numeric">
+          <span class="calc-unit">장</span>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label for="ls-start">시작 칸</label>
+        <div class="calc-input">
+          <input type="number" id="ls-start" name="start" min="1" max="200" step="1" value="1" inputmode="numeric">
+          <span class="calc-unit">번째부터</span>
+        </div>
+        <p class="calc-hint">쓰다 남은 라벨지면 앞에서 쓴 칸 수 + 1을 넣으세요. 왼쪽 위부터 가로로 셉니다.</p>
+      </div>
+      <div class="calc-row ls-checks">
+        <label class="gen-check"><input type="checkbox" id="ls-showcode" name="showcode" checked> 코드 아래 번호 표시</label>
+        <label class="gen-check"><input type="checkbox" id="ls-outline" name="outline"> 칸 테두리 인쇄 (시험 인쇄용)</label>
+      </div>
+    </div>
+
+    <div class="gen-result" aria-live="polite">
+      <p id="ls-meta" class="ls-meta"></p>
+      <p id="ls-status" class="calc-note" hidden></p>
+      <div id="ls-preview" class="ls-preview"></div>
+    </div>
+
+    <div class="gen-downloads">
+      <button type="button" id="ls-print" class="calc-submit" disabled>인쇄 / PDF로 저장</button>
+    </div>
+    <p class="calc-hint">인쇄 창에서 <b>배율 100%(실제 크기)</b>와 <b>여백 없음</b>을 고르세요. "페이지에 맞춤"이면 칸이 어긋납니다.</p>
+
+    <details class="gen-settings" id="ls-advanced">
+      <summary>세부 설정 <span class="calc-dim">칸 크기·위치 보정</span></summary>
+      <div class="gen-settings-body">
+        <p class="calc-hint ls-custom-note">라벨지 포장에 적힌 칸 크기와 다르면 여기서 맞춥니다. 값을 바꾸면 규격이 "직접 입력"으로 바뀝니다.</p>
+        <div class="ls-grid4">
+          <div class="calc-row"><label for="ls-cols">가로 칸 수</label><div class="calc-input"><input type="number" id="ls-cols" name="cols" min="1" max="10" step="1" inputmode="numeric"></div></div>
+          <div class="calc-row"><label for="ls-rows">세로 칸 수</label><div class="calc-input"><input type="number" id="ls-rows" name="rows" min="1" max="30" step="1" inputmode="numeric"></div></div>
+          <div class="calc-row"><label for="ls-w">칸 폭</label><div class="calc-input"><input type="number" id="ls-w" name="w" min="10" max="200" step="0.1" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+          <div class="calc-row"><label for="ls-h">칸 높이</label><div class="calc-input"><input type="number" id="ls-h" name="h" min="5" max="280" step="0.1" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+          <div class="calc-row"><label for="ls-gx">칸 사이 가로 간격</label><div class="calc-input"><input type="number" id="ls-gx" name="gx" min="0" max="30" step="0.1" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+          <div class="calc-row"><label for="ls-gy">칸 사이 세로 간격</label><div class="calc-input"><input type="number" id="ls-gy" name="gy" min="0" max="30" step="0.1" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+          <div class="calc-row"><label for="ls-dx">위치 보정 (오른쪽 +)</label><div class="calc-input"><input type="number" id="ls-dx" name="dx" min="-20" max="20" step="0.5" value="0" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+          <div class="calc-row"><label for="ls-dy">위치 보정 (아래 +)</label><div class="calc-input"><input type="number" id="ls-dy" name="dy" min="-20" max="20" step="0.5" value="0" inputmode="decimal"><span class="calc-unit">mm</span></div></div>
+        </div>
+        <p class="calc-hint">칸 묶음은 종이 한가운데에 놓습니다. 인쇄해 보니 전체가 한쪽으로 밀렸다면 위치 보정만 바꾸면 됩니다.</p>
+        <div class="calc-actions">
+          <button type="reset" class="calc-reset">처음 상태로</button>
+        </div>
+      </div>
+    </details>
+  </form>
+
+  {{/* 인쇄할 때는 이 영역만 남긴다 (style.css 의 @media print 참고). 화면에서는 숨겨 둔다. */}}
+  <div id="ls-print-area" class="ls-print-area" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="calc-note">라벨 인쇄는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜야 라벨이 그려집니다.</p>
+  </noscript>
+</section>

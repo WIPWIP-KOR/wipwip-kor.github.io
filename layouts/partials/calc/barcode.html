@@ -1,0 +1,144 @@
+<section class="calc gen" aria-labelledby="bc-title">
+  <h2 id="bc-title" class="calc-title">바코드·QR 코드 만들기</h2>
+  <p class="calc-intro">
+    형식을 고르고 내용을 넣으면 바로 아래에 코드가 그려집니다. PNG나 SVG로 받을 수 있습니다.
+    입력한 내용은 이 브라우저 안에서만 그려지며 어디에도 전송되거나 저장되지 않습니다.
+  </p>
+
+  {{/* id="calc-form" 은 analytics.js 가 초기화(reset) 이벤트를 듣는 이름이다.
+       생성기는 입력하는 대로 다시 그리므로 제출 버튼을 두지 않는다. */}}
+  <form id="calc-form" class="calc-form" novalidate>
+    <fieldset>
+      <legend>형식과 내용</legend>
+      <div class="calc-row">
+        <label for="bc-type">형식</label>
+        <div class="calc-input">
+          <select id="bc-type" name="type">
+            <option value="qr" selected>QR 코드</option>
+            <option value="CODE128">Code 128 — 영문·숫자·기호</option>
+            <option value="EAN13">EAN-13 — 상품 바코드 13자리</option>
+            <option value="EAN8">EAN-8 — 작은 상품용 8자리</option>
+            <option value="UPC">UPC-A — 북미 상품 12자리</option>
+            <option value="CODE39">Code 39 — 영문 대문자·숫자</option>
+            <option value="ITF14">ITF-14 — 물류 박스 14자리</option>
+          </select>
+        </div>
+        <p class="calc-hint" id="bc-type-hint"></p>
+      </div>
+
+      <div class="calc-row" id="bc-qr-mode-row">
+        <span class="calc-label">QR 내용 종류</span>
+        <div class="gen-radios" role="radiogroup" aria-label="QR 내용 종류">
+          <label><input type="radio" name="qrmode" value="text" checked> 텍스트·URL</label>
+          <label><input type="radio" name="qrmode" value="wifi"> Wi-Fi 접속</label>
+        </div>
+      </div>
+
+      <div class="calc-row" id="bc-text-row">
+        <label for="bc-text">내용</label>
+        <div class="calc-input">
+          <textarea id="bc-text" name="text" rows="3" spellcheck="false" autocomplete="off">https://wipwip-kor.github.io/</textarea>
+        </div>
+        <p class="calc-hint" id="bc-text-hint"></p>
+      </div>
+
+      <div id="bc-wifi" hidden>
+        <div class="calc-row">
+          <label for="bc-ssid">네트워크 이름 (SSID)</label>
+          <div class="calc-input">
+            <input type="text" id="bc-ssid" name="ssid" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="calc-row">
+          <label for="bc-sec">보안 방식</label>
+          <div class="calc-input">
+            <select id="bc-sec" name="sec">
+              <option value="WPA" selected>WPA/WPA2/WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">비밀번호 없음</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-row" id="bc-pass-row">
+          <label for="bc-pass">비밀번호</label>
+          <div class="calc-input">
+            <input type="text" id="bc-pass" name="pass" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="calc-hint">비밀번호가 QR 안에 그대로 들어갑니다. 코드를 붙여 두는 곳에 누가 오는지 생각하고 만드세요.</p>
+        </div>
+        <div class="calc-row">
+          <label class="gen-check"><input type="checkbox" id="bc-hidden" name="hidden"> 숨김 네트워크 (SSID 브로드캐스트 안 함)</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>모양</legend>
+      <div class="calc-row" id="bc-ecl-row">
+        <label for="bc-ecl">오류 복원 수준</label>
+        <div class="calc-input">
+          <select id="bc-ecl" name="ecl">
+            <option value="L">L — 약 7% 손상까지 복원</option>
+            <option value="M" selected>M — 약 15% (기본)</option>
+            <option value="Q">Q — 약 25%</option>
+            <option value="H">H — 약 30%</option>
+          </select>
+        </div>
+        <p class="calc-hint">높일수록 더 많이 가려져도 읽히지만, 같은 내용이 더 촘촘한 코드가 됩니다.</p>
+      </div>
+      <div class="calc-row">
+        <label for="bc-scale" id="bc-scale-label">한 칸 크기</label>
+        <div class="calc-input">
+          <input type="number" id="bc-scale" name="scale" min="1" max="20" step="1" value="8" inputmode="numeric">
+          <span class="calc-unit">px</span>
+        </div>
+        <p class="calc-hint" id="bc-scale-hint"></p>
+      </div>
+      <div class="calc-row" id="bc-height-row" hidden>
+        <label for="bc-height">막대 높이</label>
+        <div class="calc-input">
+          <input type="number" id="bc-height" name="height" min="10" max="400" step="1" value="80" inputmode="numeric">
+          <span class="calc-unit">px</span>
+        </div>
+      </div>
+      <div class="calc-row">
+        <label for="bc-margin">여백</label>
+        <div class="calc-input">
+          <input type="number" id="bc-margin" name="margin" min="0" max="40" step="1" value="4" inputmode="numeric">
+          <span class="calc-unit">칸</span>
+        </div>
+        <p class="calc-hint" id="bc-margin-hint"></p>
+      </div>
+      <div class="calc-row gen-colors">
+        <label for="bc-fg">코드 색</label>
+        <div class="calc-input">
+          <input type="color" id="bc-fg" name="fg" value="#000000">
+          <label for="bc-bg" class="gen-inline-label">배경 색</label>
+          <input type="color" id="bc-bg" name="bg" value="#ffffff">
+        </div>
+        <p class="calc-hint" id="bc-color-hint">스캐너는 밝은 배경 위의 어두운 코드를 가장 잘 읽습니다.</p>
+      </div>
+      <div class="calc-row" id="bc-showtext-row" hidden>
+        <label class="gen-check"><input type="checkbox" id="bc-showtext" name="showtext" checked> 아래에 숫자·문자 표시</label>
+      </div>
+    </fieldset>
+
+    <div class="calc-actions">
+      <button type="reset" class="calc-reset">초기화</button>
+    </div>
+  </form>
+
+  <div class="gen-result" aria-live="polite">
+    <p id="bc-status" class="calc-note" hidden></p>
+    <div id="bc-preview" class="gen-preview"></div>
+    <p id="bc-meta" class="calc-dim"></p>
+    <div class="gen-downloads">
+      <button type="button" id="bc-png" class="calc-submit" disabled>PNG 받기</button>
+      <button type="button" id="bc-svg" class="calc-reset" disabled>SVG 받기</button>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="calc-note">생성기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜야 코드가 그려집니다.</p>
+  </noscript>
+</section>

@@ -807,6 +807,7 @@ python3 -I -c "print(len(open('파일',encoding='utf-8').read()))"
 | `/tools/acquisition-tax-calculator/` | 주택 취득세·지방교육세·농특세 + 생애최초 감면의 실제 감면율 | `finance.yaml` |
 | `/tools/retirement-tax-calculator/` | 퇴직금 + 퇴직소득세 6단계(연분연승) 전개 + IRP 연금 수령 감면 비교 | `finance.yaml` |
 | `/tools/youth-savings-calculator/` | 청년미래적금 만기 수령액(원금·이자·기여금 분해) + 적금 이자가 절반인 이유 | `finance.yaml` |
+| `/tools/barcode-qr-generator/` | QR·EAN-13·Code128 등 7종 생성, PNG·SVG 다운로드 (계산기 아님, 아래 절) | 없음 |
 
 **수치는 `data/welfare.yaml`과 `data/finance.yaml` 두 곳에만 둔다.** 계산기 JS와 프런트매터·본문이 같은 값을
 쓰므로, 기준이 바뀌면 글을 돌아다니며 고치는 게 아니라 이 파일을 고친다. 주간 점검
@@ -855,6 +856,43 @@ Routine이 관리할 대상도 이 파일이다.
   grep -rlo '\*\*' public --include=index.html          # 리터럴 별표 0건이어야 한다
   # FAQ 본문 개수와 FAQPage 항목 수가 일치하는지도 함께 본다
   ```
+
+### 바코드·QR 생성기 (2026-12-14)
+
+`/tools/barcode-qr-generator/`. 운영자 요청으로 `/tools/` 아래에 붙였다. **계산기가 아니라
+생성기라서 기준값(`data/*.yaml`)이 없다.** 메뉴 이름도 이때 "계산기" → **"도구"**로 바꿨다
+(경로 `/tools/`는 그대로, 섹션 제목 `도구 N종`, 검색 결과 분류도 "도구").
+
+| 파일 | 역할 |
+| --- | --- |
+| `content/tools/barcode-qr-generator.md` | 본문 + 프런트매터 `generator: true`, `app_category`, `vendor_js` |
+| `layouts/partials/calc/barcode.html` | 입력 폼 (`id="calc-form"`, 제출 버튼 없음 — 입력하는 대로 다시 그린다) |
+| `assets/js/barcode-calc.js` | 검증·체크 숫자·SVG/PNG 출력 |
+| `assets/js/vendor/` | qrcode-generator 2.0.4, JsBarcode 3.12.3 (둘 다 MIT). `LICENSES.md`에 출처 |
+
+프런트매터 스위치 (다른 도구에도 그대로 쓸 수 있다):
+
+- **`generator: true`** — `layouts/tools/single.html`이 "N년 기준", 유효기간 배너,
+  `window.WELFARE` 주입, `validity.js`를 **건너뛴다.** 안 건너뛰면 기준값과 무관한
+  페이지에 2027-01-01부터 만료 경고가 뜬다. 목록 카드도 "기준 확인" 대신 "업데이트"
+- **`vendor_js: [...]`** — `assets/js/vendor/` 파일을 계산기 스크립트보다 **먼저** 싣는다
+  (minify + fingerprint + SRI, 외부 CDN 없음)
+- **`app_category`** — WebApplication JSON-LD의 `applicationCategory`. 기본값은 `FinanceApplication`
+
+구현에서 걸린 것:
+
+- **qrcode-generator의 기본 문자열 변환은 글자당 1바이트로 자른다.** `qrcode.stringToBytes`를
+  `stringToBytesFuncs['UTF-8']`로 바꿔 끼워야 한글이 깨지지 않는다
+- **JsBarcode는 SVG에 `xmlns`를 일반 속성으로도 넣는다.** 그대로 `XMLSerializer`에 넘기면
+  `xmlns`가 두 번 찍혀 XML 오류인 파일이 나온다. 복제본에서 속성을 지우고 직렬화한다
+- Hugo minify는 `//` 주석을 지운다. qrcode-generator 맨 위 라이선스를 `/*! */`로 한 줄 다시 적었다
+- **analytics는 생성기를 `calculator_run`으로 세지 않는다** (제출이 없으므로). 초기화만 잡힌다.
+  입력 내용은 어떤 이벤트에도 싣지 않는다 — 개인정보처리방침 문구와 맞다
+
+검증(2026-12-14, 브라우저 대신 jsdom + 빌드 결과물 그대로): 만든 QR을 jsQR로 다시 읽어
+URL·한글·이모지·Wi-Fi(`; : "` 이스케이프 포함) 원문과 일치 확인. EAN-13/8·UPC-A·ITF-14
+체크 숫자 자동 부여·불일치 거부, Code128 한글 거부, Code39 소문자 변환, 내려받은 SVG가 XML로
+파싱되는지 확인. **PNG 픽셀과 실물 스캐너 인식은 확인하지 못했다** (컨테이너에 브라우저·스캐너 없음).
 
 ### 계산기를 만들 주제를 고르는 기준
 

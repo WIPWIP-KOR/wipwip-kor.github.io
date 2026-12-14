@@ -1036,3 +1036,49 @@ h1, h2, h3 {
   display:block;margin-bottom:.7rem;padding:.6rem .8rem;border-radius:6px;
   background:#fdeded;border:1px solid #d33;color:#8a1f1f;font-size:.9rem;font-weight:600;
 }
+
+/* ── 바코드·QR 생성기 (layouts/partials/calc/barcode.html) ───────────────
+   계산기 폼 스타일(.calc-*)을 그대로 쓰고, 생성기에만 있는 것만 더한다. */
+.calc-input textarea {
+  flex: 1 1 auto; min-width: 0; max-width: 100%; padding: .55rem .7rem;
+  font-size: 1rem; font-family: inherit; line-height: 1.5; resize: vertical;
+  color: var(--fg); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.calc-input textarea:focus {
+  outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);
+}
+.calc-label { display: block; margin-bottom: .3rem; font-size: .92rem; font-weight: 500; }
+.gen-radios { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; }
+.gen-radios label, .gen-check { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font-size: .95rem; }
+.gen-colors .calc-input input[type="color"] {
+  flex: 0 0 auto; width: 3rem; height: 2.4rem; padding: .15rem; cursor: pointer;
+}
+.gen-inline-label { margin-left: .8rem; font-size: .92rem; font-weight: 500; }
+.gen-result { margin-top: 1.5rem; }
+/* 미리보기 배경은 사이트 테마와 무관하게 체크무늬 — 코드의 배경색이 실제로 무엇인지 보이게 */
+.gen-preview {
+  display: flex; justify-content: center; align-items: center;
+  min-height: 8rem; padding: 1rem; margin-bottom: .6rem; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 8px;
+  background-color: #f3f3f3;
+  background-image:
+    linear-gradient(45deg, #e2e2e2 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e2e2 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e2e2 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e2e2 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+/* 큰 이미지는 화면에 맞춰 줄여 보여준다. 받는 파일 크기는 그대로다. */
+.gen-preview svg { display: block; max-width: 100%; height: auto; }
+.gen-downloads { display: flex; gap: .6rem; margin-top: .8rem; }
+.gen-downloads button {
+  padding: .6rem 1.1rem; font-size: .95rem; font-weight: 600; border-radius: 8px;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit;
+}
+.gen-downloads button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 520px) {
+  .gen-downloads button { flex: 1 1 0; }
+  .gen-inline-label { margin-left: .4rem; }
+}

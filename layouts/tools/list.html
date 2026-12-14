@@ -12,7 +12,8 @@
       {{ range first 3 . }}<li>{{ . }}</li>{{ end }}
     </ul>
     {{ end }}
-    <span class="tool-card-meta">{{ .Lastmod.Format "2006-01-02" }} 기준 확인</span>
+    {{/* 생성기는 기준값이 없으므로 "기준 확인"이 아니라 마지막 수정일만 적는다 */}}
+    <span class="tool-card-meta">{{ .Lastmod.Format "2006-01-02" }} {{ if .Params.generator }}업데이트{{ else }}기준 확인{{ end }}</span>
   </li>
   {{ end }}
 </ul>

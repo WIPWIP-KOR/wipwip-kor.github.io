@@ -15,7 +15,7 @@
       "t" .Title
       "u" .RelPermalink
       "d" (.Description | default "")
-      "k" (cond (eq .Section "tools") "계산기" "글")
+      "k" (cond (eq .Section "tools") "도구" "글")
       "g" $tags
       "x" (lower $blob)
   ) -}}

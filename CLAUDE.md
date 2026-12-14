@@ -866,9 +866,17 @@ Routine이 관리할 대상도 이 파일이다.
 | 파일 | 역할 |
 | --- | --- |
 | `content/tools/barcode-qr-generator.md` | 본문 + 프런트매터 `generator: true`, `app_category`, `vendor_js` |
-| `layouts/partials/calc/barcode.html` | 입력 폼 (`id="calc-form"`, 제출 버튼 없음 — 입력하는 대로 다시 그린다) |
+| `layouts/partials/calc/barcode.html` | 입력 폼 (`id="calc-form"`, 제출 버튼 없음 — 입력하는 대로 다시 그린다). 화면 순서는 아래 참고 |
 | `assets/js/barcode-calc.js` | 검증·체크 숫자·SVG/PNG 출력 |
 | `assets/js/vendor/` | qrcode-generator 2.0.4, JsBarcode 3.12.3 (둘 다 MIT). `LICENSES.md`에 출처 |
+
+**화면 구성 (2026-12-14 운영자 피드백으로 개편):** 형식 버튼 → 미리보기 → 입력칸 → 받기 버튼 →
+접힌 "세부 설정"(오류 복원·크기·높이·여백·색·숫자 표시·처음 상태로). 운영자 요청 그대로다.
+
+- 형식은 `<select>`가 아니라 **버튼 7개**(`.gen-chips`). 실제로는 `name="type"` 라디오라서 키보드·스크린리더가
+  그대로 동작하고, JS는 `form.elements.type.value`로 읽는다. 기본 선택은 **Code 128** (가장 흔한 1차원 바코드)
+- 넓은 화면은 한 줄에 7개, 520px 이하는 4개씩 두 줄
+- 지연(debounce) 없이 글자 하나 칠 때마다 다시 그린다. 그리기는 1ms 안팎이다
 
 프런트매터 스위치 (다른 도구에도 그대로 쓸 수 있다):
 

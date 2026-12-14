@@ -1078,7 +1078,52 @@ h1, h2, h3 {
   border: 1px solid transparent; cursor: pointer; font-family: inherit;
 }
 .gen-downloads button:disabled { opacity: .45; cursor: not-allowed; }
+/* 형식 버튼 — 실제로는 name="type" 라디오. 동그라미는 숨기고 라벨을 버튼처럼 그린다.
+   넓은 화면에서는 7개가 한 줄, 좁은 화면에서는 4개씩 줄바꿈된다. */
+.gen-chips {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+  gap: .45rem; margin: 0 0 1rem;
+}
+.gen-chip { position: relative; display: block; cursor: pointer; }
+.gen-chip input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+}
+.gen-chip span {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; padding: .5rem .3rem; text-align: center;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  transition: border-color .12s, background-color .12s;
+}
+.gen-chip b { font-size: .9rem; font-weight: 600; color: var(--fg); white-space: nowrap; }
+.gen-chip small { margin-top: .1rem; font-size: .72rem; color: var(--muted); line-height: 1.3; }
+.gen-chip:hover span { border-color: var(--muted); }
+.gen-chip input:checked + span {
+  background: var(--accent-soft); border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.gen-chip input:checked + span b { color: var(--accent-strong); }
+.gen-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 생성기는 미리보기가 형식 버튼과 입력칸 사이에 온다 */
+.gen-form .gen-result { margin: 0 0 1rem; }
+.gen-form .gen-meta { margin: 0; text-align: center; }
+.gen-form .gen-downloads { margin-top: 0; }
+
+/* 크기·여백·색은 접어 둔다 */
+.gen-settings {
+  margin-top: 1.2rem; padding: .7rem .9rem;
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.gen-settings summary { cursor: pointer; font-weight: 600; color: var(--accent-strong); }
+.gen-settings summary .calc-dim { margin-left: .3rem; font-weight: 400; font-size: .82rem; }
+.gen-settings-body { margin-top: .9rem; }
+
 @media (max-width: 520px) {
   .gen-downloads button { flex: 1 1 0; }
   .gen-inline-label { margin-left: .4rem; }
+  .gen-chips { grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+  .gen-chip span { padding: .45rem .15rem; }
+  .gen-chip b { font-size: .82rem; }
+  .gen-chip small { font-size: .68rem; }
 }

@@ -5,6 +5,7 @@ lastmod: 2026-12-14
 draft: false
 calculator: barcode
 generator: true
+hide_summary: true
 app_category: "UtilitiesApplication"
 vendor_js: ["qrcode-generator.js", "jsbarcode.all.min.js"]
 description: "QR 코드와 EAN-13·EAN-8·UPC-A·Code128·Code39·ITF-14 바코드를 브라우저에서 바로 만들고 PNG·SVG로 받습니다. 체크 숫자 자동 계산, Wi-Fi 접속 QR, 색·여백 조절을 지원하며 입력 내용은 어디에도 전송되지 않습니다."

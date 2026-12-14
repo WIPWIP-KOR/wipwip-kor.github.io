@@ -886,6 +886,8 @@ Routine이 관리할 대상도 이 파일이다.
 - **`vendor_js: [...]`** — `assets/js/vendor/` 파일을 계산기 스크립트보다 **먼저** 싣는다
   (minify + fingerprint + SRI, 외부 CDN 없음)
 - **`app_category`** — WebApplication JSON-LD의 `applicationCategory`. 기본값은 `FinanceApplication`
+- **`hide_summary: true`** — 본문 위 요약 박스("이 도구로 할 수 있는 것")를 숨긴다. `key_points`는
+  `/tools/` 목록 카드와 검색에 계속 쓰인다. 바코드·QR 생성기는 운영자 요청으로 숨겼다 (2026-12-14)
 
 구현에서 걸린 것:
 

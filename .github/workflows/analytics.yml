@@ -2,7 +2,8 @@ name: Collect analytics
 
 # 서치콘솔·GA4 데이터를 하루 한 번 받아 analytics-data 브랜치에 쌓는다.
 # 사이트 배포(main)와 섞이지 않게 별도 브랜치에만 커밋한다.
-# 키는 GitHub Secret GSC_SA_KEY 에서만 읽는다. 없으면 아무것도 하지 않고 끝난다.
+# 인증은 GitHub Secret 에서만 읽는다: 서비스 계정 키 GSC_SA_KEY, 또는 운영자 계정의
+# GSC_OAUTH_CLIENT_ID·GSC_OAUTH_CLIENT_SECRET·GSC_OAUTH_REFRESH_TOKEN. 없으면 아무것도 하지 않는다.
 # 자세한 내용: scripts/fetch_analytics.py 머리말, CLAUDE.md "방문 데이터 자동 수집"
 
 on:
@@ -29,9 +30,10 @@ jobs:
         id: key
         env:
           KEY: ${{ secrets.GSC_SA_KEY }}
+          RT: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
         run: |
-          if [ -z "$KEY" ]; then
-            echo "::notice::GSC_SA_KEY 비밀값이 아직 없어 건너뛴다"
+          if [ -z "$KEY" ] && [ -z "$RT" ]; then
+            echo "::notice::GSC_SA_KEY / GSC_OAUTH_REFRESH_TOKEN 비밀값이 아직 없어 건너뛴다"
             echo "has=false" >> "$GITHUB_OUTPUT"
           else
             echo "has=true" >> "$GITHUB_OUTPUT"
@@ -67,6 +69,9 @@ jobs:
         if: steps.key.outputs.has == 'true'
         env:
           GSC_SA_KEY: ${{ secrets.GSC_SA_KEY }}
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
           GSC_SITE_URL: ${{ vars.GSC_SITE_URL }}
           GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
           BACKFILL_DAYS: ${{ inputs.backfill_days || '90' }}

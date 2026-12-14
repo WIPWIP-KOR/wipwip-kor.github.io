@@ -61,6 +61,12 @@ Claude가 주제·테마·디자인·정책 문서까지 판단해 개발→PR�
 - 먼저 볼 파일: `summary.md`(최근 28일 검색어·페이지·사이트맵·GA4), `status.json`(오류)
 - 읽는 법: `git fetch origin analytics-data && git show origin/analytics-data:summary.md`
 - 서비스 계정은 서치콘솔 "제한됨", GA4 "뷰어" 권한이면 충분하다. 키는 Secret에만 둔다
+- **대안 인증(2026-12-14 추가):** 서치콘솔에 서비스 계정 이메일을 추가할 때 "이메일을 찾을 수 없음"이
+  나는 구글 쪽 문제가 있어, 운영자 본인 계정의 OAuth 리프레시 토큰도 받게 했다. Secret 세 개
+  `GSC_OAUTH_CLIENT_ID`·`GSC_OAUTH_CLIENT_SECRET`·`GSC_OAUTH_REFRESH_TOKEN`. 웹 애플리케이션 OAuth
+  클라이언트 + OAuth Playground(자체 자격증명, 범위 webmasters.readonly·analytics.readonly)로 발급한다.
+  **동의 화면이 '테스트' 상태면 토큰이 7일 뒤 만료되므로 '프로덕션'으로 게시**해야 한다. GA4 속성이
+  여러 개면 웹 스트림 주소·측정 ID로 이 사이트 속성을 찾는다
 - `thumbnail.yml`이 이 브랜치 푸시에 돌지 않게 `branches-ignore`에 넣었다
 
 ### 다음 할 일

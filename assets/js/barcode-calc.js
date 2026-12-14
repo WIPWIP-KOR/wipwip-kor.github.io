@@ -395,26 +395,22 @@
   });
 
   /* ── 이벤트 ─────────────────────────────────────────────────────── */
-  var timer = null;
-  function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(render, 120);
-  }
-
+  /* 글자 하나 칠 때마다 바로 다시 그린다. 그리기는 1ms 안팎이라 지연을 두지 않는다. */
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
   form.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'bc-text') texts[val('type')] = val('text');
-    schedule();
+    render();
   });
   form.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'bc-type') {
+    /* 형식 버튼(name="type" 라디오)을 바꾸면 그 형식의 예시·기본 크기·여백으로 바꾼다 */
+    if (e.target && e.target.name === 'type') {
       var type = val('type');
       var t = TYPES[type];
       el('bc-text').value = Object.prototype.hasOwnProperty.call(texts, type) ? texts[type] : t.sample;
       form.elements.scale.value = t.scale;
       form.elements.margin.value = t.margin;
     }
-    schedule();
+    render();
   });
   form.addEventListener('reset', function () {
     texts = {};
